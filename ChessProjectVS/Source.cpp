@@ -95,18 +95,10 @@ void main()
 	string input;
 	Board b;
 	char msgToGraphics[1024];
-	char* boardStr = b.getBoard();
-	// msgToGraphics should contain the board string accord the protocol
-	// YOUR CODE
+	char* boardStr = new char[STRING_SIZE];
+	int moveCode = 0;
 	
-	strcpy_s(msgToGraphics, boardStr);
-	delete[] boardStr;
-	
-	b.printBoard();
-
-	cin >> input;
-	
-	while (input != "0")
+	while (input != "0" || moveCode == VALID_CHECKMATE)
 	{
 		// should handle the string the sent from graphics
 		// according the protocol. Ex: e2e4           (move e2 to e4)
@@ -117,20 +109,20 @@ void main()
 		strcpy_s(msgToGraphics, boardStr);
 		delete[] boardStr;
 
+		b.printBoard();
+
 		cin >> input;
 		
+		moveCode = b.handleMove(input);
 
+		if (moveCode < WRONG_SOURCE || moveCode > SAME_SOURCE_DESTINATION)
+		{
+			cout << "Error code: " << moveCode << endl;
+		}
 
-		/******* JUST FOR EREZ DEBUGGING ******/
-		//int r = rand() % 10; // just for debugging......
-		//msgToGraphics[0] = (char)(1 + '0');
-		//msgToGraphics[1] = 0;
-		/******* JUST FOR EREZ DEBUGGING ******/
-	
-		b.printBoard();
 	}
 	
-	
+	delete[] boardStr;
 	
 	return;
 

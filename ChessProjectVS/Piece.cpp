@@ -46,18 +46,3 @@ void Piece::setType(const char type)
 {
 	this->_type = type;
 }
-
-int Piece::move(const string place, Board& b)
-{
-	int ret = Utils::checkMove(this, place, b);
-
-	if (ret < EMPTY_SOURCE || ret > SAME_SOURCE_DESTINATION)
-	{
-		string newPlace = "";
-
-		newPlace += place[3] + place[4];
-		this->setPlace(newPlace);
-		b.MovePiece(place, this->getType());
-	}
-	return ret;
-}

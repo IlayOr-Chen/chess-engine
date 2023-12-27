@@ -34,5 +34,5 @@ public:
 	void setType(const char type);
 
 	// Methods
-	virtual int move(const string place, Board& b) = 0;
+	virtual int move(const string place, Board* b) = 0;
 };

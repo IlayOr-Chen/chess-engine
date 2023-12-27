@@ -36,7 +36,7 @@ int Utils::checkMove(const Piece* p, const string place, const Board b)
 				pl += srcCol + 'a';
 				pl += i + '1';
 
-				if (b.CheckPlace(pl))
+				if (!b.CheckEmptyPlace(pl))
 				{
 					if (b.PlaceColor(pl) == p->getColor())
 					{
@@ -55,7 +55,7 @@ int Utils::checkMove(const Piece* p, const string place, const Board b)
 				pl += i + 'a';
 				pl += srcRow + '1';
 
-				if(b.CheckPlace(pl))
+				if(!b.CheckEmptyPlace(pl))
 				{
 					if(b.PlaceColor(pl) == p->getColor())
 					{
@@ -90,21 +90,25 @@ int Utils::checkMoveInput(const string place, const Board b)
 {
 	string srcSquare = "", destSquare = "";
 
-	Board::inBounds(place); // try & catch
+	int inBoundsCode = Board::inBounds(place);
+	if (inBoundsCode != VALID)
+	{
+		return inBoundsCode;
+	}
 
 	srcSquare = place[0] + place[1];
 	destSquare = place[2] + place[3];
 
 	// check if the color of the source square isn't equal to the current color player, that is, 
 	// the source square doesn't have a piece of the current player:
-	if (b.PlaceColor(srcSquare) != b.getCurrentColor()) 
+	if (!b.CheckEmptyPlace(srcSquare) && b.PlaceColor(srcSquare) != b.getCurrentColor())
 	{
-		return EMPTY_SOURCE; //2
+		return WRONG_SOURCE; //2
 	}
 
 	// check if the color of the destination square is equal to the current color player, that is, 
 	// the destination square doesn't have a piece of the other player or the square is empty:
-	if (b.PlaceColor(destSquare) == b.getCurrentColor())
+	if (!b.CheckEmptyPlace(destSquare) && b.PlaceColor(destSquare) == b.getCurrentColor())
 	{
 		return SAME_COLOR_DESTINATION; //3
 	}
