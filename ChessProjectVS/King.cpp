@@ -10,7 +10,7 @@ int King::move(const string place, Board* b)
 	int dstCol = place[2] - 'a', dstRow = place[3] - '1';
 	string newPlace = "";
 
-	int moveInputCheck = Utils::checkMoveInput(place, *b);
+	int moveInputCheck = b->checkMoveInput(place);
 
 	if (moveInputCheck != VALID)
 	{

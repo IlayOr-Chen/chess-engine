@@ -2,6 +2,10 @@
 #include <iostream>
 #include "King.h"
 #include "Rook.h"
+#include "Knight.h"
+#include "Bishop.h"
+#include "Queen.h"
+#include "Pawn.h"
 
 Board::Board()
 {
@@ -35,7 +39,7 @@ void Board::SetBoard(const string board)
 			{
 				if (this->_board[i][j] != nullptr)
 				{
-					delete _board[i][j];
+					delete this->_board[i][j];
 				}
 
 				currPiecePlace = i + 'a';
@@ -60,6 +64,18 @@ void Board::SetBoard(const string board)
 					case 'R':
 						this->_board[i][j] = new Rook(currPiecePlace, currPieceColor, currPieceType);
 						break;
+					case 'N':
+						this->_board[i][j] = new Knight(currPiecePlace, currPieceColor, currPieceType);
+						break;
+					case 'B':
+						this->_board[i][j] = new Bishop(currPiecePlace, currPieceColor, currPieceType);
+						break;
+					case 'Q':
+						this->_board[i][j] = new Queen(currPiecePlace, currPieceColor, currPieceType);
+						break;
+					case 'P':
+						this->_board[i][j] = new Pawn(currPiecePlace, currPieceColor, currPieceType);
+						break;
 				}
 			}
 			index++;
@@ -72,7 +88,7 @@ char* Board::getBoard() const
 {
 	int i = 0, j = 0, index = 0;
 	const int CAPITAL_TO_LOWER = 32;
-	char* brd = new char[ROWS + COLS + PLUS_CHARS]; //length = 66
+	char* brd = new char[STRING_SIZE];
 
 	for(i = 0; i < ROWS; i++)
 	{
@@ -269,4 +285,40 @@ int Board::handleMove(string place)
 	}
 
 	return moveCode;
+}
+
+int Board::checkMoveInput(const string place)
+{
+	string srcSquare = "", destSquare = "";
+
+	int inBoundsCode = inBounds(place);
+	if (inBoundsCode != VALID)
+	{
+		return inBoundsCode;
+	}
+
+	srcSquare = place[0] + place[1];
+	destSquare = place[2] + place[3];
+
+	// check if the color of the source square isn't equal to the current color player, that is, 
+	// the source square doesn't have a piece of the current player:
+	if (!b.CheckEmptyPlace(srcSquare) && b.PlaceColor(srcSquare) != b.getCurrentColor())
+	{
+		return WRONG_SOURCE; //2
+	}
+
+	// check if the color of the destination square is equal to the current color player, that is, 
+	// the destination square doesn't have a piece of the other player or the square is empty:
+	if (!b.CheckEmptyPlace(destSquare) && b.PlaceColor(destSquare) == b.getCurrentColor())
+	{
+		return SAME_COLOR_DESTINATION; //3
+	}
+
+	// check if the source square is equal to the destination square:
+	if (srcSquare == destSquare)
+	{
+		return SAME_SOURCE_DESTINATION; //7
+	}
+
+	return VALID;
 }

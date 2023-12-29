@@ -12,7 +12,7 @@ int Rook::move(const string place, Board* b)
 	int i = 0;
 	string newPlace = "";
 
-	int moveInputCheck = Utils::checkMoveInput(place, *b);
+	int moveInputCheck = b->checkMoveInput(place);
 
 	if (moveInputCheck != VALID)
 	{

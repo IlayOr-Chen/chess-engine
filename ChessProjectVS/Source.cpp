@@ -119,7 +119,6 @@ void main()
 		{
 			cout << "Error code: " << moveCode << endl;
 		}
-
 	}
 	
 	delete[] boardStr;

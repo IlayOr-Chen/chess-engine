@@ -47,14 +47,19 @@ private:
 public:
 	Board();
 	~Board();
+
 	void SetBoard(const string board);
 	char* getBoard() const;
 	int getCurrentColor() const;
+
 	bool CheckEmptyPlace(const string place) const;
 	int PlaceColor(const string place) const;
-	void MovePiece(const string place, const char pieceType);
-	static int inBounds(const string place);
 	void printBoard() const;
 	int isCheck() const;
+
+	static int inBounds(const string place);
 	int handleMove(string place);
+
+	void MovePiece(const string place, const char pieceType);
+	int checkMoveInput(const string place);
 };
