@@ -7,8 +7,8 @@ Knight::~Knight() {}
 int Knight::move(const string place, Board* b)
 {
 	const int ONE_SQUARE = 1, TWO_SQUARES = 2;
-	int srcCol = place[0] - 'a', srcRow = place[1] - '1';
-	int dstCol = place[2] - 'a', dstRow = place[3] - '1';
+	int srcCol = 0, srcRow = 0;
+	int dstCol = 0, dstRow = 0;
 	int i = 0;
 	string newPlace = "";
 
@@ -20,17 +20,17 @@ int Knight::move(const string place, Board* b)
 	}
 
 	srcCol = place[0] - 'a';
-	srcRow = place[1] - '1';
+	srcRow = abs(place[1] - '8');
 
 	dstCol = place[2] - 'a';
-	dstRow = place[3] - '1';
+	dstRow = abs(place[3] - '8');
 
 	if ((abs(dstCol - srcCol) == ONE_SQUARE && abs(dstRow - srcRow) == TWO_SQUARES) || (abs(dstCol - srcCol) == TWO_SQUARES && abs(dstRow - srcRow) == ONE_SQUARE))
 	{
 		//
 		newPlace += place[3] + place[4];
 		setPlace(newPlace);
-		b->MovePiece(place, getType());
+		b->MovePiece(place);
 
 		return VALID;
 	}
