@@ -57,7 +57,7 @@ int Rook::move(const string place, Board* b)
 			}
 		}
 	}
-	else if(srcCol != dstCol && srcRow == srcRow)
+	else if(srcCol != dstCol && srcRow == dstRow)
 	{
 		if(srcCol > dstCol)
 		{
