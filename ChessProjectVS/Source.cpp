@@ -62,11 +62,6 @@ void main()
 
 	while (msgFromGraphics != "quit")
 	{
-		// should handle the string the sent from graphics
-		// according the protocol. Ex: e2e4           (move e2 to e4)
-
-		// YOUR CODE
-
 		/******* JUST FOR EREZ DEBUGGING ******/
 		//int r = rand() % 10; // just for debugging......
 		msgToGraphics[0] = (char)(b.handleMove(msgFromGraphics) + '0');
@@ -83,43 +78,3 @@ void main()
 	p.close();
 	return;
 }
-
-//void main()
-//{
-//	string input;
-//	Board b;
-//	char msgToGraphics[1024];
-//	char* boardStr = new char[STRING_SIZE];
-//	int moveCode = 0;
-//	
-//	while (moveCode != VALID_CHECKMATE)
-//	{
-//		// should handle the string the sent from graphics
-//		// according the protocol. Ex: e2e4           (move e2 to e4)
-//	
-//		// YOUR CODE
-//		boardStr = b.getBoard();
-//		strcpy_s(msgToGraphics, boardStr);
-//		delete[] boardStr;
-//
-//		b.printBoard();
-//
-//		cin >> input;
-//
-//		if (input == "0")
-//		{
-//			break;
-//		}
-//		
-//		moveCode = b.handleMove(input);
-//
-//		if (moveCode > VALID_CHECK && moveCode < VALID_CHECKMATE)
-//		{
-//			cout << "Error code: " << moveCode << endl;
-//		}
-//		cout << endl;
-//	}
-//	
-//	return;
-//
-//}
