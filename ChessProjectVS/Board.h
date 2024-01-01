@@ -58,7 +58,6 @@ public:
 	int isCheck();
 	bool isCheckMate(const int color);
 
-	static int inBounds(const string place);
 	int handleMove(string place);
 
 	void MovePiece(const string place);
