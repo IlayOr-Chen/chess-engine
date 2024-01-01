@@ -1,12 +1,13 @@
 #include "Pawn.h"
 
-Pawn::Pawn(const string place, const int color, const char type) : Piece(place, color, type), _hasMoved(false) {}
+Pawn::Pawn(const string place, const int color, const char type) : Piece(place, color, type) {}
 
 Pawn::~Pawn() {}
 
 int Pawn::move(const string place, Board* b)
 {
 	const int TWO_SQUARES = 2, ONE_SQUARE = 1;
+	const int START_BLACK_ROW = 1, START_WHITE_ROW = 6;
 	int srcCol = 0, srcRow = 0;
 	int dstCol = 0, dstRow = 0;
 	int i = 0, j = 0, k = 0;
@@ -28,7 +29,7 @@ int Pawn::move(const string place, Board* b)
 	
 	if (this->getColor() == WHITE)
 	{
-		if (abs(dstRow - srcRow) == TWO_SQUARES && srcCol == dstCol && this->_hasMoved == false)
+		if (abs(dstRow - srcRow) == TWO_SQUARES && srcCol == dstCol && srcRow == START_WHITE_ROW)
 		{
 			for (i = 1; i <= TWO_SQUARES; i++)
 			{
@@ -68,7 +69,7 @@ int Pawn::move(const string place, Board* b)
 	}
 	else if(this->getColor() == BLACK)
 	{
-		if (abs(dstRow - srcRow) == TWO_SQUARES && srcCol == dstCol && this->_hasMoved == false)
+		if (abs(dstRow - srcRow) == TWO_SQUARES && srcCol == dstCol && srcRow == START_BLACK_ROW)
 		{
 			for (i = 1; i <= TWO_SQUARES; i++)
 			{
@@ -111,10 +112,9 @@ int Pawn::move(const string place, Board* b)
 		return INVALID_MOVE; 
 	}
 
-	this->_hasMoved = true;
-
 	//
-	newPlace += place[3] + place[4];
+	newPlace = place[2];
+	newPlace += place[3];
 	setPlace(newPlace);
 	b->MovePiece(place);
 
