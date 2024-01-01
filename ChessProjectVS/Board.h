@@ -54,7 +54,7 @@ public:
 	bool CheckEmptyPlace(const string place) const;
 	int PlaceColor(const string place) const;
 	void printBoard() const;
-	bool isCheck();
+	int isCheck();
 
 	static int inBounds(const string place);
 	int handleMove(string place);

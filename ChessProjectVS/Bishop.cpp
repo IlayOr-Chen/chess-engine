@@ -97,5 +97,19 @@ int Bishop::move(const string place, Board* b)
 	setPlace(newPlace);
 	b->MovePiece(place);
 
+	////
+
+	//if(b->isCheck() == this->getColor())
+	//{
+	//	//
+	//	newPlace = place[2];
+	//	newPlace += place[3];
+
+	//	setPlace(newPlace);
+	//	b->MovePiece(place);
+	//}
+
+	////
+
 	return VALID;
 }

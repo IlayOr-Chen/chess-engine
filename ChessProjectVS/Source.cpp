@@ -45,20 +45,20 @@ void main()
 
 	Board b;
 	char msgToGraphics[1024];
-	char* boardStr = nullptr;
+	char* boardStr = b.getBoard();;
+	char movCode[2];
 	int moveCode = 0;
 	// msgToGraphics should contain the board string accord the protocol
 	// YOUR CODE
 
-	//strcpy_s(msgToGraphics, boardStr);
-	//delete boardStr;
+	strcpy_s(msgToGraphics, boardStr);
+	delete boardStr;
 
-	//p.sendMessageToGraphics(msgToGraphics);   // send the board string
-	//b.printBoard();
+	p.sendMessageToGraphics(msgToGraphics);   // send the board string
+	b.printBoard();
 
 	// get message from graphics
-	//string msgFromGraphics = p.getMessageFromGraphics();
-	string msgFromGraphics = "";
+	string msgFromGraphics = p.getMessageFromGraphics();
 
 	while (msgFromGraphics != "quit")
 	{
@@ -66,32 +66,18 @@ void main()
 		// according the protocol. Ex: e2e4           (move e2 to e4)
 
 		// YOUR CODE
-		
-
-		//
-		if (moveCode == VALID)
-		{
-			cout << endl;
-			boardStr = b.getBoard();
-			strcpy_s(msgToGraphics, boardStr);
-			delete boardStr;
-
-			p.sendMessageToGraphics(msgToGraphics);   // send the board string
-			b.printBoard();
-		}
-
-		msgFromGraphics = p.getMessageFromGraphics();
-
-		moveCode = b.handleMove(msgFromGraphics);
 
 		/******* JUST FOR EREZ DEBUGGING ******/
 		//int r = rand() % 10; // just for debugging......
-		msgToGraphics[0] = (char)(moveCode + '0');
+		msgToGraphics[0] = (char)(b.handleMove(msgFromGraphics) + '0');
 		msgToGraphics[1] = 0;
 		/******* JUST FOR EREZ DEBUGGING ******/
 
 		// return result to graphics		
-		p.sendMessageToGraphics(msgToGraphics);
+		p.sendMessageToGraphics(msgToGraphics);   
+
+		// get message from graphics
+		msgFromGraphics = p.getMessageFromGraphics();
 	}
 
 	p.close();

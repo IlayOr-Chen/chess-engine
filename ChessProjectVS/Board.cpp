@@ -183,10 +183,11 @@ int Board::inBounds(const string place)
 	return VALID;
 }
 
-bool Board::isCheck()
+int Board::isCheck()
 {
 	int white_king_row, white_king_col;
 	int black_king_row, black_king_col;
+	int currTurn = this->_currentTurn;
 	char currRow, currCol;
 	bool white_found = false, black_found = false;
 	int i = 0, j = 0;
@@ -257,7 +258,7 @@ bool Board::isCheck()
 				{
 					currToKing = currPlace;
 					currToKing += white_king_pl;
-
+					this->_currentTurn = BLACK;
 					if(cur->move(currToKing, this) == VALID)
 					{
 						kingToCurr = white_king_pl;
@@ -267,15 +268,16 @@ bool Board::isCheck()
 						cur->setPlace(currPlace);
 
 						this->_board[white_king_row][white_king_col] = White_King;
-
-						return true;
+						
+						this->_currentTurn = currTurn;
+						return WHITE_KING_CHECK;
 					}
 				}
 				else if(cur->getType() >= 'A' && cur->getType() <= 'Z')
 				{
 					currToKing = currPlace;
 					currToKing += black_king_pl;
-
+					this->_currentTurn = WHITE;
 					if (cur->move(currToKing, this) == VALID)
 					{
 						kingToCurr = black_king_pl;
@@ -285,14 +287,15 @@ bool Board::isCheck()
 						cur->setPlace(currPlace);
 
 						this->_board[black_king_row][black_king_col] = Black_King;
-
-						return true;
+						this->_currentTurn = currTurn;
+						return BLACK_KING_CHECK;
 					}
 				}
 			}
 		}
 	}
-	return false;
+	this->_currentTurn = currTurn;
+	return NO_CHECK;
 }
 
 
@@ -323,16 +326,11 @@ int Board::handleMove(string place)
 
 	if(moveCode < WRONG_SOURCE || moveCode > SAME_SOURCE_DESTINATION)
 	{
-		if (this->_currentTurn == 0)
+		if (isCheck() != this->_currentTurn && isCheck() != NO_CHECK)
 		{
-			this->_currentTurn = 1;
+			moveCode = VALID_CHECK; // 1
 		}
-		else
-		{
-			this->_currentTurn = 0;
-		}
-
-		if(isCheck())
+		else if(isCheck() == this->_currentTurn)
 		{
 			piecePlace = place[0];
 			piecePlace += place[1];
@@ -345,8 +343,26 @@ int Board::handleMove(string place)
 			MovePiece(newPlace);
 
 			this->_board[srcRow][srcCol]->setPlace(piecePlace);
+			
+			if (this->_currentTurn == WHITE)
+			{
+				this->_currentTurn = BLACK;
+			}
+			else
+			{
+				this->_currentTurn = WHITE;
+			}
 
 			moveCode = SELF_CHECK; //4
+		}
+
+		if (this->_currentTurn == WHITE)
+		{
+			this->_currentTurn = BLACK;
+		}
+		else
+		{
+			this->_currentTurn = WHITE;
 		}
 
 	}
