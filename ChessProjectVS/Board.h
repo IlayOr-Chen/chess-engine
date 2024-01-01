@@ -63,4 +63,5 @@ public:
 
 	void MovePiece(const string place);
 	int checkMoveInput(const string place);
+	static void extract(int& row, int& col, const string place);
 };
