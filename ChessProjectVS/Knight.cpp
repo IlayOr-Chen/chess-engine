@@ -28,7 +28,9 @@ int Knight::move(const string place, Board* b)
 	if ((abs(dstCol - srcCol) == ONE_SQUARE && abs(dstRow - srcRow) == TWO_SQUARES) || (abs(dstCol - srcCol) == TWO_SQUARES && abs(dstRow - srcRow) == ONE_SQUARE))
 	{
 		//
-		newPlace += place[3] + place[4];
+		newPlace = place[2];
+		newPlace += place[3];
+
 		setPlace(newPlace);
 		b->MovePiece(place);
 

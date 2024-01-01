@@ -1,5 +1,4 @@
 #include "Piece.h"
-#include "Utils.h"
 
 /*
 This function 

@@ -1,18 +1,17 @@
 #pragma once
 
 #include <string>
-#include "Utils.h"
 #include "Piece.h"
 
 using namespace std;
-class Utils;
 class Piece;
 
 #define STRING_SIZE 66
 #define ROWS 8
 #define COLS 8
-#define START_BOARD "rnbkqbnr#pp##ppp################################PPPPPPPPRNBKQBNR0"
+#define START_BOARD "rnbqkbnrpppppppp################################PPPPPPPPRNBQKBNR0"
 #define PLUS_CHARS 2
+#define MAX_ROWS 8
 
 enum Codes{
 	VALID,
@@ -26,10 +25,10 @@ enum Codes{
 	VALID_CHECKMATE
 };
 
-enum Checks{
-	NO_CHECK,
-	BLACK_CHECK,
-	WHITE_CHECK
+enum KingsCheck {
+	WHITE_KING_CHECK,
+	BLACK_KING_CHECK,
+	NO_CHECK = -1
 };
 			
 enum Colors{
@@ -55,11 +54,11 @@ public:
 	bool CheckEmptyPlace(const string place) const;
 	int PlaceColor(const string place) const;
 	void printBoard() const;
-	int isCheck() const;
+	bool isCheck();
 
 	static int inBounds(const string place);
 	int handleMove(string place);
 
-	void MovePiece(const string place, const char pieceType);
+	void MovePiece(const string place);
 	int checkMoveInput(const string place);
 };

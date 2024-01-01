@@ -28,27 +28,59 @@ int Bishop::move(const string place, Board* b)
 	{
 		if (srcRow > dstRow)
 		{
-			for (i = 1; i < abs(dstCol - srcCol); i++)
+			if (srcCol > dstCol)
 			{
-				pl = (srcCol + i) + 'a';
-				pl += (abs(srcRow - 8) + i) + '0';
-
-				if (!b->CheckEmptyPlace(pl))
+				for (i = 1; i < srcCol - dstCol; i++)
 				{
-					return INVALID_MOVE; //6
+					pl = (srcCol - i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) + i) + '0';
+
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
+				}
+			}
+			else
+			{
+				for (i = 1; i < dstCol - srcCol; i++)
+				{
+					pl = (srcCol + i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) + i) + '0';
+
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
 				}
 			}
 		}
 		else
 		{
-			for (i = 1; i < abs(dstCol - srcCol); i++)
+			if (srcCol > dstCol)
 			{
-				pl = (srcCol - i) + 'a';
-				pl += (abs(srcRow - 8) - i) + '0';
-
-				if (!b->CheckEmptyPlace(pl))
+				for (i = 1; i < srcCol - dstCol; i++)
 				{
-					return INVALID_MOVE; //6
+					pl = (srcCol - i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) - i) + '0';
+
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
+				}
+			}
+			else
+			{
+				for (i = 1; i < dstCol - srcCol; i++)
+				{
+					pl = (srcCol + i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) - i) + '0';
+
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
 				}
 			}
 		}
@@ -59,7 +91,9 @@ int Bishop::move(const string place, Board* b)
 	}
 
 	//
-	newPlace += place[3] + place[4];
+	newPlace = place[2];
+	newPlace += place[3];
+
 	setPlace(newPlace);
 	b->MovePiece(place);
 

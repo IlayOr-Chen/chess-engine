@@ -87,11 +87,16 @@ int Rook::move(const string place, Board* b)
 				}
 			}
 		}
-		
+	}
+	else
+	{
+		return INVALID_MOVE;
 	}
 
 	//
-	newPlace += place[3] + place[4];
+	newPlace = place[2];
+	newPlace += place[3];
+
 	setPlace(newPlace);
 	b->MovePiece(place);
 

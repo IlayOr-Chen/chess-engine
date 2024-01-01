@@ -26,7 +26,6 @@ Board::~Board(){}
 
 void Board::SetBoard(const string board)
 {
-	const int LOWER_TO_CAPITAL = 32;
 	int i = 0, j = 0, index = 0, currPieceColor = 0;
 	string currPiecePlace;
 	char currPieceType = ' ';
@@ -42,8 +41,8 @@ void Board::SetBoard(const string board)
 					delete this->_board[i][j];
 				}
 
-				currPiecePlace = i + 'a';
-				currPiecePlace += j + '1';
+				currPiecePlace = j + 'a';
+				currPiecePlace += abs(i - MAX_ROWS) + '0';
 
 				if(board[index] >= 'A' && board[index] <= 'Z')
 				{
@@ -53,10 +52,10 @@ void Board::SetBoard(const string board)
 				else
 				{
 					currPieceColor = BLACK;
-					currPieceType = board[index] - LOWER_TO_CAPITAL;
+					currPieceType = board[index];
 				}
 
-				switch (currPieceType)
+				switch (toupper(currPieceType))
 				{
 					case 'K':
 						this->_board[i][j] = new King(currPiecePlace, currPieceColor, currPieceType);
@@ -98,7 +97,7 @@ char* Board::getBoard() const
 			{
 				if (this->_board[i][j]->getColor() == BLACK)
 				{
-					brd[index] = this->_board[i][j]->getType() + CAPITAL_TO_LOWER;
+					brd[index] = this->_board[i][j]->getType();
 				}
 				else
 				{
@@ -114,7 +113,7 @@ char* Board::getBoard() const
 		}
 	}
 
-	brd[index++] = this->_currentTurn - '0';
+	brd[index++] = this->_currentTurn + '0';
 	brd[index] = '\0';
 
 	return brd;
@@ -127,16 +126,16 @@ int Board::getCurrentColor() const
 
 bool Board::CheckEmptyPlace(const string place) const
 {
-	int ro = place[0] - 'a';
-	int co = place[1] - '1';
+	int co = place[0] - 'a';
+	int ro = abs(place[1] - '8');
 
-	return this->_board[ro][co] == nullptr;
+	return (this->_board[ro][co] == nullptr);
 }
 
 int Board::PlaceColor(const string place) const
 {
-	int ro = place[0] - 'a';
-	int co = place[1] - '1';
+	int co = place[0] - 'a';
+	int ro = abs(place[1] - '8');
 
 	if (CheckEmptyPlace(place))
 	{
@@ -146,13 +145,10 @@ int Board::PlaceColor(const string place) const
 	return this->_board[ro][co]->getColor();
 }
 
-void Board::MovePiece(const string place, const char pieceType)
+void Board::MovePiece(const string place)
 {
-	int srcCol = place[0] - 'a', srcRow = place[1] - '1';
-	int dstCol = place[2] - 'a', dstRow = place[3] - '1';
-	string new_place = "";
-
-	new_place = place[2] + place[3];
+	int srcCol = place[0] - 'a', srcRow = abs(place[1] - '8');
+	int dstCol = place[2] - 'a', dstRow = abs(place[3] - '8');
 
 	if(this->_board[dstRow][dstCol] != nullptr)
 	{
@@ -165,17 +161,17 @@ void Board::MovePiece(const string place, const char pieceType)
 
 int Board::inBounds(const string place)
 {
-	const int MIN_COL = 1, MIN_ROW = 1;
+	const int MIN_INX = 0, MAX_INX = 7;
 
 	if(place.length() != 4)
 	{
 		return INVALID_INDEXES; //5
 	}
 
-	int srcCol = place[0] - 'a', srcRow = place[1] - '1';
-	int dstCol = place[2] - 'a', dstRow = place[3] - '1';
+	int srcCol = place[0] - 'a', srcRow = abs(place[1] - '8');
+	int dstCol = place[2] - 'a', dstRow = abs(place[3] - '8');
 
-	if(srcCol < MIN_COL || srcCol > COLS || dstCol < MIN_COL || dstCol > COLS || srcRow < MIN_ROW || srcRow > ROWS || dstRow < MIN_ROW || dstRow > ROWS)
+	if(srcCol < MIN_INX || srcCol > MAX_INX || dstCol < MIN_INX || dstCol > MAX_INX || srcRow < MIN_INX || srcRow > MAX_INX || dstRow < MIN_INX || dstRow > MAX_INX)
 	{
 		return INVALID_INDEXES; //5
 	}
@@ -187,13 +183,184 @@ int Board::inBounds(const string place)
 	return VALID;
 }
 
+bool Board::isCheck()
+{
+	int white_king_row, white_king_col;
+	int black_king_row, black_king_col;
+	char currRow, currCol;
+	bool white_found = false, black_found = false;
+	int i = 0, j = 0;
+	string white_king_pl, black_king_pl;
+	string currPlace;
+	string currToKing, kingToCurr;
+	Piece* cur;
+	Piece* Black_King = nullptr;
+	Piece* White_King = nullptr;
+
+	//Find both kings indexes
+	for(i = 0; i < ROWS; i++)
+	{
+		for(j = 0; j < COLS; j++)
+		{
+			cur = this->_board[i][j];
+
+			if(cur != nullptr)
+			{
+				if(cur->getType() == 'k')
+				{
+					Black_King = new King(cur->getPlace(), cur->getColor(), cur->getType());
+
+					black_king_col = j;
+					black_king_row = i;
+
+					black_king_pl = black_king_col + 'a';
+					black_king_pl += abs(black_king_row - MAX_ROWS) + '0';
+
+					black_found = true;
+				}
+				else if(cur->getType() == 'K')
+				{
+					White_King = new King(cur->getPlace(), cur->getColor(), cur->getType());
+
+					white_king_col = j;
+					white_king_row = i;
+
+					white_king_pl = white_king_col + 'a';
+					white_king_pl += abs(white_king_row - MAX_ROWS) + '0';
+
+					white_found = true;
+				}
+			}
+
+			if(white_found && black_found)
+			{
+				break;
+			}
+		}
+	}
+
+	//Check for both kings
+	for(i = 0; i < ROWS; i++)
+	{
+		for(j = 0; j < COLS; j++)
+		{
+			cur = this->_board[i][j];
+
+			if(cur != nullptr)
+			{
+				currCol = j + 'a';
+				currRow = abs(i - MAX_ROWS) + '0';
+				currPlace = currCol;
+				currPlace += currRow;
+
+				if (cur->getType() >= 'a' && cur->getType() <= 'z')//Add function canGo()
+				{
+					currToKing = currPlace;
+					currToKing += white_king_pl;
+
+					if(cur->move(currToKing, this) == VALID)
+					{
+						kingToCurr = white_king_pl;
+						kingToCurr += currPlace;
+
+						MovePiece(kingToCurr);
+						cur->setPlace(currPlace);
+
+						this->_board[white_king_row][white_king_col] = White_King;
+
+						return true;
+					}
+				}
+				else if(cur->getType() >= 'A' && cur->getType() <= 'Z')
+				{
+					currToKing = currPlace;
+					currToKing += black_king_pl;
+
+					if (cur->move(currToKing, this) == VALID)
+					{
+						kingToCurr = black_king_pl;
+						kingToCurr += currPlace;
+
+						MovePiece(kingToCurr);
+						cur->setPlace(currPlace);
+
+						this->_board[black_king_row][black_king_col] = Black_King;
+
+						return true;
+					}
+				}
+			}
+		}
+	}
+	return false;
+}
+
+
+int Board::handleMove(string place)
+{
+	int moveCode = 0;
+	int srcCol = 0, srcRow = 0;
+	string piecePlace = "", newPlace = "", movPlace = "";
+
+	int inBoundsCode = inBounds(place);
+	//
+	if (inBoundsCode != VALID) 
+	{
+		return inBoundsCode;
+	}
+
+	srcCol = place[0] - 'a';
+	srcRow = abs(place[1] - '8');
+	
+	if (this->_board[srcRow][srcCol] != nullptr)
+	{
+		moveCode = this->_board[srcRow][srcCol]->move(place, this);
+	}
+	else
+	{
+		moveCode = WRONG_SOURCE; //2
+	}
+
+	if(moveCode < WRONG_SOURCE || moveCode > SAME_SOURCE_DESTINATION)
+	{
+		if (this->_currentTurn == 0)
+		{
+			this->_currentTurn = 1;
+		}
+		else
+		{
+			this->_currentTurn = 0;
+		}
+
+		if(isCheck())
+		{
+			piecePlace = place[0];
+			piecePlace += place[1];
+
+			movPlace = place[2];
+			movPlace += place[3];
+
+			newPlace += movPlace;
+			newPlace += piecePlace;
+			MovePiece(newPlace);
+
+			this->_board[srcRow][srcCol]->setPlace(piecePlace);
+
+			moveCode = SELF_CHECK; //4
+		}
+
+	}
+
+	return moveCode;
+}
+
 void Board::printBoard() const
 {
 	int i = 0, j = 0;
 
-	for(i = 0; i < ROWS; i++)
+	for (i = 0; i < ROWS; i++)
 	{
-		for(j = 0; j < COLS; j++)
+		for (j = 0; j < COLS; j++)
 		{
 			if (this->_board[i][j] != nullptr)
 			{
@@ -209,84 +376,6 @@ void Board::printBoard() const
 	}
 }
 
-int Board::isCheck() const
-{
-	//int white_king_row = 0, white_king_col = 0;
-	//int black_king_row = 0, black_king_col = 0;
-	//bool white_found = false, black_found = false;
-	//int i = 0, j = 0;
-	//char cur = ' ';
-
-	////Find both kings indexes
-	//for(i = 0; i < ROWS; i++)
-	//{
-	//	for(j = 0; j < COLS; j++)
-	//	{
-	//		cur = this->_board[i][j];
-	//		if(cur == 'K')
-	//		{
-	//			white_king_row = i;
-	//			white_king_col = j;
-	//			white_found = true;
-	//		}
-	//		if(cur == 'k')
-	//		{
-	//			black_king_row = i;
-	//			black_king_col = j;
-	//			black_found = true;
-	//		}
-	//		if(white_found && black_found)
-	//		{
-	//			break;
-	//		}
-	//	}
-	//}
-
-	////White king check
-	//for(i = 0; i < ROWS; i++)
-	//{
-	//	for(j = 0; j < COLS; j++)
-	//	{
-	//		cur = this->_board[i][j];
-	//		if(cur >= 'a' && cur < 'z')
-	//		{
-	//			
-	//		}
-	//	}
-	//}
-
-
-	return 0;
-}
-
-
-int Board::handleMove(string place)
-{
-	int moveCode = 0;
-	int srcCol = 0, srcRow = 0;
-
-	int inBoundsCode = inBounds(place);
-	//
-	if (inBoundsCode != VALID) 
-	{
-		return inBoundsCode;
-	}
-
-	srcCol = place[0] - 'a';
-	srcRow = place[1] - '1';
-	
-	if (this->_board[srcRow][srcCol] != nullptr)
-	{
-		this->_board[srcRow][srcCol]->move(place, this);
-	}
-	else
-	{
-		moveCode = WRONG_SOURCE; //2
-	}
-
-	return moveCode;
-}
-
 int Board::checkMoveInput(const string place)
 {
 	string srcSquare = "", destSquare = "";
@@ -297,21 +386,26 @@ int Board::checkMoveInput(const string place)
 		return inBoundsCode;
 	}
 
-	srcSquare = place[0] + place[1];
-	destSquare = place[2] + place[3];
+	srcSquare += place[0];
+	srcSquare += place[1];
+	destSquare += place[2];
+	destSquare += place[3];
 
 	// check if the color of the source square isn't equal to the current color player, that is, 
 	// the source square doesn't have a piece of the current player:
-	if (!b.CheckEmptyPlace(srcSquare) && b.PlaceColor(srcSquare) != b.getCurrentColor())
+	if (!CheckEmptyPlace(srcSquare) && PlaceColor(srcSquare) != getCurrentColor())
 	{
 		return WRONG_SOURCE; //2
 	}
 
 	// check if the color of the destination square is equal to the current color player, that is, 
 	// the destination square doesn't have a piece of the other player or the square is empty:
-	if (!b.CheckEmptyPlace(destSquare) && b.PlaceColor(destSquare) == b.getCurrentColor())
+	if (!CheckEmptyPlace(destSquare))
 	{
-		return SAME_COLOR_DESTINATION; //3
+		if (PlaceColor(destSquare) == getCurrentColor())
+		{
+			return SAME_COLOR_DESTINATION; //3
+		}
 	}
 
 	// check if the source square is equal to the destination square:
