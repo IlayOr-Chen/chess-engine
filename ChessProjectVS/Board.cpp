@@ -7,22 +7,41 @@
 #include "Queen.h"
 #include "Pawn.h"
 
+//Constructor
 Board::Board()
 {
 	this->_currentTurn = 0;
 	
-	//Initializing the board
-	for (int i = 0; i < ROWS; ++i) {
-            for (int j = 0; j < COLS; ++j) {
+	//Initializing the board with null pointers
+	for (int i = 0; i < ROWS; ++i)
+	{
+        for (int j = 0; j < COLS; ++j) 
+		{
                 
-                _board[i][j] = nullptr;
-            }
+            _board[i][j] = nullptr;
+        }
     }
 
 	SetBoard(START_BOARD);
 }
 
-Board::~Board(){}
+//Destructor
+Board::~Board()
+{
+	//Delete each piece in array & delete the array
+	for (int i = 0; i < ROWS; ++i)
+	{
+        for (int j = 0; j < COLS; ++j) 
+		{
+            if(_board[i][j] != nullptr)
+			{
+				delete _board[i][j];
+			}
+            
+        }
+    }
+	delete [] _board;
+}
 
 void Board::SetBoard(const string board)
 {
@@ -83,12 +102,18 @@ void Board::SetBoard(const string board)
 	this->_currentTurn = board[index] - '0';
 }
 
+/*
+This function returns a string that represents the board by the format.
+input: none.
+output: the board (in string).
+*/
 char* Board::getBoard() const
 {
 	int i = 0, j = 0, index = 0;
 	const int CAPITAL_TO_LOWER = 32;
 	char* brd = new char[STRING_SIZE];
 
+	//Iterate over
 	for(i = 0; i < ROWS; i++)
 	{
 		for(j = 0; j < COLS; j++)
@@ -188,15 +213,19 @@ int Board::isCheck()
 	int white_king_row, white_king_col;
 	int black_king_row, black_king_col;
 	int currTurn = this->_currentTurn;
+	int i = 0, j = 0, k = 0, l = 0;
+	bool check_white = false, check_black = false;
 	char currRow, currCol;
+	char currColPiece, currRowPiece;
 	bool white_found = false, black_found = false;
-	int i = 0, j = 0;
+	
 	string white_king_pl, black_king_pl;
 	string currPlace;
 	string currToKing, kingToCurr;
 	Piece* cur;
 	Piece* Black_King = nullptr;
 	Piece* White_King = nullptr;
+	string currPlacePiece;
 
 	//Find both kings indexes
 	for(i = 0; i < ROWS; i++)
@@ -232,11 +261,10 @@ int Board::isCheck()
 					white_found = true;
 				}
 			}
-
-			if(white_found && black_found)
-			{
-				break;
-			}
+		}
+		if (white_found && black_found)
+		{
+			break;
 		}
 	}
 
@@ -287,6 +315,7 @@ int Board::isCheck()
 						cur->setPlace(currPlace);
 
 						this->_board[black_king_row][black_king_col] = Black_King;
+
 						this->_currentTurn = currTurn;
 						return BLACK_KING_CHECK;
 					}
@@ -295,9 +324,208 @@ int Board::isCheck()
 		}
 	}
 	this->_currentTurn = currTurn;
+
 	return NO_CHECK;
 }
 
+bool Board::isCheckMate(const int color)
+{
+	int i = 0, j = 0, k = 0, l = 0;
+	char currColPiece, currRowPiece;
+	char currRow, currCol;
+	bool checkCheckMate = true;
+	int currTurn = this->_currentTurn;
+	char currPieceType = ' ';
+	string currPlacePiece;
+	string currPlace;
+	string currToKing, kingToCurr;
+	string currToPlace;
+	string PlaceToCurr;
+	Piece* cur;
+	Piece* curPiece = nullptr;
+	Piece* dstPiece = nullptr;
+
+	for (i = 0; i < ROWS; i++)
+	{
+		for (j = 0; j < COLS; j++)
+		{
+			cur = this->_board[i][j];
+
+			if (cur != nullptr)
+			{
+				currCol = j + 'a';
+				currRow = abs(i - MAX_ROWS) + '0';
+				currPlace = currCol;
+				currPlace += currRow;
+
+				if (color == BLACK)
+				{
+					if (cur->getType() >= 'a' && cur->getType() <= 'z')
+					{
+						this->_currentTurn = BLACK;
+
+						for (k = 0; k < ROWS; k++)
+						{
+							for (l = 0; l < COLS; l++)
+							{
+								curPiece = this->_board[k][l];
+
+								currColPiece = l + 'a';
+								currRowPiece = abs(k - MAX_ROWS) + '0';
+
+								currPlacePiece = currColPiece;
+								currPlacePiece += currRowPiece;
+
+								currToPlace = currPlace;
+								currToPlace += currPlacePiece;
+
+								PlaceToCurr = currPlacePiece;
+								PlaceToCurr += currPlace;
+
+								if (dstPiece != nullptr)
+								{
+									dstPiece = nullptr;
+								}
+
+								if (curPiece != nullptr)
+								{
+									currPieceType = curPiece->getType();
+									switch (toupper(currPieceType))
+									{
+									case 'K':
+										dstPiece = new King(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'R':
+										dstPiece = new Rook(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'N':
+										dstPiece = new Knight(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'B':
+										dstPiece = new Bishop(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'Q':
+										dstPiece = new Queen(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'P':
+										dstPiece = new Pawn(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									}
+								}
+
+								if (cur->move(currToPlace, this) == VALID)
+								{
+									if (isCheck() != color)
+									{
+										checkCheckMate = false;
+									}
+									//
+
+									MovePiece(PlaceToCurr);
+									cur->setPlace(currPlace);
+
+									this->_board[k][l] = dstPiece;
+
+									if (!checkCheckMate)
+									{
+										this->_currentTurn = currTurn;
+										return false;
+									}
+
+									cur = this->_board[i][j];
+								}
+							}
+						}
+					}
+				}
+				else if (color == WHITE)
+				{
+					if (cur->getType() >= 'A' && cur->getType() <= 'Z')
+					{
+						this->_currentTurn = WHITE;
+
+						for (k = 0; k < ROWS; k++)
+						{
+							for (l = 0; l < COLS; l++)
+							{
+								curPiece = this->_board[k][l];
+
+								currColPiece = l + 'a';
+								currRowPiece = abs(k - MAX_ROWS) + '0';
+
+								currPlacePiece = currColPiece;
+								currPlacePiece += currRowPiece;
+
+								currToPlace = currPlace;
+								currToPlace += currPlacePiece;
+
+								PlaceToCurr = currPlacePiece;
+								PlaceToCurr += currPlace;
+
+								if (dstPiece != nullptr)
+								{
+									dstPiece = nullptr;
+								}
+								
+								if (curPiece != nullptr)
+								{
+									currPieceType = curPiece->getType();
+									switch (toupper(currPieceType))
+									{
+									case 'K':
+										dstPiece = new King(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'R':
+										dstPiece = new Rook(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'N':
+										dstPiece = new Knight(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'B':
+										dstPiece = new Bishop(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'Q':
+										dstPiece = new Queen(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									case 'P':
+										dstPiece = new Pawn(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
+										break;
+									}
+								}
+
+								if (cur->move(currToPlace, this) == VALID)
+								{
+									if (isCheck() != color)
+									{
+										checkCheckMate = false;
+									}
+									//
+
+									MovePiece(PlaceToCurr);
+									//cur->setPlace(currPlace);
+
+									this->_board[k][l] = dstPiece;
+
+									if (!checkCheckMate)
+									{
+										this->_currentTurn = currTurn;
+										return false;
+									}
+
+									cur = this->_board[i][j];
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	this->_currentTurn = currTurn;
+
+	return true;
+}
 
 int Board::handleMove(string place)
 {
@@ -326,11 +554,20 @@ int Board::handleMove(string place)
 
 	if(moveCode < WRONG_SOURCE || moveCode > SAME_SOURCE_DESTINATION)
 	{
-		if (isCheck() != this->_currentTurn && isCheck() != NO_CHECK)
+		int color = isCheck();
+
+		if (color != this->_currentTurn && color != NO_CHECK)
 		{
-			moveCode = VALID_CHECK; // 1
+			if (isCheckMate(color))
+			{
+				moveCode = VALID_CHECKMATE;
+			}
+			else
+			{
+				moveCode = VALID_CHECK; // 1
+			}
 		}
-		else if(isCheck() == this->_currentTurn)
+		else if(color == this->_currentTurn)
 		{
 			piecePlace = place[0];
 			piecePlace += place[1];
@@ -364,7 +601,6 @@ int Board::handleMove(string place)
 		{
 			this->_currentTurn = WHITE;
 		}
-
 	}
 
 	return moveCode;
