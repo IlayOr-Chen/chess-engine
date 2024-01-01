@@ -5,9 +5,6 @@
 
 class Pawn : public Piece
 {
-private:
-	bool _hasMoved;
-
 public:
 	Pawn(const string place, const int color, const char type);
 	~Pawn();
