@@ -50,34 +50,76 @@ int Queen::move(const string place, Board* b)
 		//Handle upwards diagnoally movements.
 		if (srcRow > dstRow)
 		{
-			for (i = 1; i < abs(dstCol - srcCol); i++)
+			//Handle left upwards diagnoally movements.
+			if (srcCol > dstCol)
 			{
-				//Save the current place.
-				pl = (srcCol - i) + 'a';
-				pl += (abs(srcRow - MAX_ROWS) + i) + '0';
-
-				//If there is a piece between the queen and his
-				//Destination than return invalid move code.
-				if (!b->CheckEmptyPlace(pl))
+				for (i = 1; i < srcCol - dstCol; i++)
 				{
-					return INVALID_MOVE; //6
+					//Save the current place.
+					pl = (srcCol - i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) + i) + '0';
+
+					//If there is a piece between the bishop and his
+					//Destination than return invalid move code.
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
+				}
+			}
+			//Handle right upwards diagnoally movements.
+			else
+			{
+				for (i = 1; i < dstCol - srcCol; i++)
+				{
+					//Save the current place.
+					pl = (srcCol + i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) + i) + '0';
+
+					//If there is a piece between the bihsop and his
+					//Destination than return invalid move code.
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
 				}
 			}
 		}
 		//Handle downwards diagnoally movements.
 		else
 		{
-			for (i = 1; i < abs(dstCol - srcCol); i++)
+			//Handle left downwards diagnoally movements.
+			if (srcCol > dstCol)
 			{
-				//Save the current place.
-				pl = (srcCol + i) + 'a';
-				pl += (abs(srcRow - MAX_ROWS) - i) + '0';
-
-				//If there is a piece between the queen and his
-				//Destination than return invalid move code.
-				if (!b->CheckEmptyPlace(pl))
+				for (i = 1; i < srcCol - dstCol; i++)
 				{
-					return INVALID_MOVE; //6
+					//Save the current place.
+					pl = (srcCol - i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) - i) + '0';
+
+					//If there is a piece between the bishop and his
+					//Destination than return invalid move code.
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
+				}
+			}
+			//Handle right downwards diagnoally movements.
+			else
+			{
+				for (i = 1; i < dstCol - srcCol; i++)
+				{
+					//Save the current place.
+					pl = (srcCol + i) + 'a';
+					pl += (abs(srcRow - MAX_ROWS) - i) + '0';
+
+					//If there is a piece between the bishop and his
+					//Destination than return invalid move code.
+					if (!b->CheckEmptyPlace(pl))
+					{
+						return INVALID_MOVE; //6
+					}
 				}
 			}
 		}
