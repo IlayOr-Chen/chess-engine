@@ -9,11 +9,79 @@ A two-player chess engine implemented in C++ using object-oriented design princi
 The project separates game logic (C++ backend) from rendering and user input (C# frontend) through an IPC layer (`Pipe.h`).
 
 ### Class Hierarchy
-- **`Board`**: Owns the `8x8` grid of `Piece*`, tracks the active player turn, validates move coordinates and ownership, executes and reverts moves (`MovePiece` / `undoMove`), and evaluates check and checkmate states.
-- **`Piece` (Abstract Base Class)**: Stores common piece state (`_place`, `_color`, `_type`) and defines the pure virtual interface `virtual int move(const std::string place, Board* b) = 0`.
-- **Derived Piece Classes**: `King`, `Queen`, `Rook`, `Bishop`, `Knight`, and `Pawn` each implement piece-specific movement rules and path-obstruction checks.
 
-The class design diagram is available in `chessPJ_design.drawio`.
+```mermaid
+classDiagram
+    class Board {
+        -Piece* _board[8][8]
+        -Piece* _lastCaptured
+        -int _currentTurn
+        +SetBoard(board)
+        +getBoard() char*
+        +handleMove(place) int
+        +MovePiece(place)
+        +undoMove(place, captured)
+        +isCheck(kingColor) bool
+        +isCheckMate(color) bool
+        +checkMoveInput(place) int
+    }
+
+    class Piece {
+        <<abstract>>
+        -string _place
+        -int _color
+        -char _type
+        +move(place, b)* int
+    }
+
+    class Pipe {
+        +connect() bool
+        +sendMessageToGraphics(msg) bool
+        +getMessageFromGraphics() string
+        +close()
+    }
+
+    Board *-- Piece : owns 8x8 grid
+    Piece <|-- King
+    Piece <|-- Queen
+    Piece <|-- Rook
+    Piece <|-- Bishop
+    Piece <|-- Knight
+    Piece <|-- Pawn
+```
+
+The editable Draw.io source diagram is available in `chessPJ_design.drawio`.
+
+### Move Execution Flow
+
+```mermaid
+sequenceDiagram
+    participant GUI as C# Frontend (chessGraphics.exe)
+    participant Pipe as Named Pipe (Pipe.h)
+    participant Board as C++ Engine (Board)
+    participant Piece as Derived Piece
+
+    Board->>Pipe: Initial 66-char board string
+    Pipe->>GUI: Render starting board
+
+    loop Until "quit"
+        GUI->>Pipe: Move string (e.g. "e2e4")
+        Pipe->>Board: handleMove("e2e4")
+        Board->>Board: checkMoveInput() [codes 2, 3, 5, 7]
+        Board->>Piece: piece->move("e2e4", this) [code 6]
+        Piece->>Board: MovePiece() (saves _lastCaptured)
+        Board->>Board: isCheck(currentTurn)?
+        alt Self-check detected
+            Board->>Board: undoMove() + restore _lastCaptured
+            Board-->>Pipe: Status code 4
+        else Legal move
+            Board->>Board: delete capturedPiece
+            Board->>Board: isCheck(opponent) & isCheckMate(opponent)
+            Board-->>Pipe: Status code 0 / 1 / 8
+        end
+        Pipe->>GUI: Update board or display error
+    end
+```
 
 ### Frontend-Backend Protocol
 1. **Initialization**: On startup, the backend sends a 66-character null-terminated string representing the 64 board squares (top-left to bottom-right, uppercase for white, lowercase for black, `#` for empty) followed by the starting player (`0` for white, `1` for black).
