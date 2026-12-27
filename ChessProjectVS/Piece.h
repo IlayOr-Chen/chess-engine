@@ -3,34 +3,32 @@
 #include "Board.h"
 #include <string>
 
-using namespace std;
-
 class Board;
 
 class Piece
 {
 private:
-	string _place;
+	std::string _place;
 	int _color;
 	char _type;
 
 public:
 	// Constructor
-	Piece(const string place, const int color, const char type);
+	Piece(const std::string place, const int color, const char type);
 
 	// Destructor
 	virtual ~Piece();
 
 	// Getters
-	string getPlace() const;
+	std::string getPlace() const;
 	int getColor() const;
 	char getType() const;
 
 	// Setters
-	void setPlace(const string place);
+	void setPlace(const std::string place);
 	void setColor(const int color);
 	void setType(const char type);
 
 	// Methods
-	virtual int move(const string place, Board* b) = 0;
+	virtual int move(const std::string place, Board* b) = 0;
 };

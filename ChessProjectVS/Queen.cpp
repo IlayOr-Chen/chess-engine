@@ -1,5 +1,7 @@
 #include "Queen.h"
 
+using std::string;
+
 //Constructor
 Queen::Queen(const string place, const int color, const char type) : Piece(place, color, type) {}
 

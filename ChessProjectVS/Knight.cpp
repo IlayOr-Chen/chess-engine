@@ -1,5 +1,7 @@
 #include "Knight.h"
 
+using std::string;
+
 //Constructor
 Knight::Knight(const string place, const int color, const char type) : Piece(place, color, type) {}
 

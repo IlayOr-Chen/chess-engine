@@ -1,9 +1,11 @@
 #include "Piece.h"
 
+using std::string;
+
 /*
-This function 
-Input: 
-Output: 
+Constructor for base Piece class.
+input: place - square string (e.g. "a1"), color - WHITE or BLACK, type - piece char.
+output: none.
 */
 Piece::Piece(const string place, const int color, const char type)
 {

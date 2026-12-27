@@ -6,8 +6,8 @@
 class Pawn : public Piece
 {
 public:
-	Pawn(const string place, const int color, const char type);
+	Pawn(const std::string place, const int color, const char type);
 	~Pawn();
 
-	virtual int move(const string place, Board* b) override;
+	virtual int move(const std::string place, Board* b) override;
 };

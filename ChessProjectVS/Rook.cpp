@@ -1,5 +1,7 @@
 #include "Rook.h"
 
+using std::string;
+
 //Constructor
 Rook::Rook(const string place, const int color, const char type) : Piece(place, color, type) {}
 

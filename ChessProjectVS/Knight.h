@@ -6,8 +6,8 @@
 class Knight : public Piece
 {
 public:
-	Knight(const string place, const int color, const char type);
+	Knight(const std::string place, const int color, const char type);
 	~Knight();
 
-	virtual int move(const string place, Board* b) override;
+	virtual int move(const std::string place, Board* b) override;
 };

@@ -1,5 +1,7 @@
 #include "King.h"
 
+using std::string;
+
 //Constructor
 King::King(const string place, const int color, const char type) : Piece(place, color, type) {}
 

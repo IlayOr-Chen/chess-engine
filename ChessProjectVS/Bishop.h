@@ -6,8 +6,8 @@
 class Bishop : public Piece
 {
 public:
-	Bishop(const string place, const int color, const char type);
+	Bishop(const std::string place, const int color, const char type);
 	~Bishop();
 
-	virtual int move(const string place, Board* b) override;
+	virtual int move(const std::string place, Board* b) override;
 };
