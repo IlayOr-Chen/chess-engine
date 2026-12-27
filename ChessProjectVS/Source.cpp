@@ -1,9 +1,3 @@
-/*
-This file servers as an example of how to use Pipe.h file.
-It is recommended to use the following code in your project,
-in order to read and write information from and to the Backend
-*/
-
 #include "Pipe.h"
 #include <iostream>
 #include <thread>
@@ -14,12 +8,15 @@ using std::cout;
 using std::endl;
 using std::string;
 
-
-void main()
+/*
+Entry point of the chess backend.
+Connects to the graphics frontend via Named Pipe, sends the initial board state,
+and processes incoming moves until the user quits.
+input: none.
+output: 0 on normal exit.
+*/
+int main()
 {
-	srand(time_t(NULL));
-
-
 	Pipe p;
 	bool isConnect = p.connect();
 
@@ -39,22 +36,19 @@ void main()
 		else
 		{
 			p.close();
-			return;
+			return 0;
 		}
 	}
 
 	Board b;
 	char msgToGraphics[1024];
-	char* boardStr = b.getBoard();;
-	char movCode[2];
-	int moveCode = 0;
-	// msgToGraphics should contain the board string accord the protocol
-	// YOUR CODE
+	char* boardStr = b.getBoard();
 
+	// Copy initial board string according to the protocol and free the buffer.
 	strcpy_s(msgToGraphics, boardStr);
-	delete boardStr;
+	delete[] boardStr;
 
-	p.sendMessageToGraphics(msgToGraphics);   // send the board string
+	p.sendMessageToGraphics(msgToGraphics); // send the board string
 	b.printBoard();
 
 	// get message from graphics
@@ -62,19 +56,17 @@ void main()
 
 	while (msgFromGraphics != "quit")
 	{
-		/******* JUST FOR EREZ DEBUGGING ******/
-		//int r = rand() % 10; // just for debugging......
+		// Process the move and build the 2-char response code ("X\0").
 		msgToGraphics[0] = (char)(b.handleMove(msgFromGraphics) + '0');
 		msgToGraphics[1] = 0;
-		/******* JUST FOR EREZ DEBUGGING ******/
 
-		// return result to graphics		
-		p.sendMessageToGraphics(msgToGraphics);   
+		// return result to graphics
+		p.sendMessageToGraphics(msgToGraphics);
 
 		// get message from graphics
 		msgFromGraphics = p.getMessageFromGraphics();
 	}
 
 	p.close();
-	return;
+	return 0;
 }
