@@ -98,7 +98,7 @@ int Rook::move(const string place, Board* b)
 				//Save the current place.
 				pl = "";
 				pl += i + 'a';
-				pl += srcRow + '0';
+				pl += abs(srcRow - MAX_ROWS) + '0';
 
 				//If there is a piece between the rook and his
 				//Destination than return invalid move code.
@@ -116,7 +116,7 @@ int Rook::move(const string place, Board* b)
 				//Save the current place.
 				pl = "";
 				pl += i + 'a';
-				pl += srcRow + '0';
+				pl += abs(srcRow - MAX_ROWS) + '0';
 
 				//If there is a piece between the rook and his
 				//Destination than return invalid move code.
