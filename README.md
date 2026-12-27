@@ -56,7 +56,7 @@ The editable Draw.io source diagram is available in `chessPJ_design.drawio`.
 
 ```mermaid
 sequenceDiagram
-    participant GUI as C# Frontend (chessGraphics.exe)
+    participant GUI as Frontend GUI (chessGraphics.exe)
     participant Pipe as Named Pipe (Pipe.h)
     participant Board as C++ Engine (Board)
     participant Piece as Derived Piece
