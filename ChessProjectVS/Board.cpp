@@ -7,6 +7,10 @@
 #include "Queen.h"
 #include "Pawn.h"
 
+using std::cout;
+using std::endl;
+using std::string;
+
 //Constructor.
 Board::Board()
 {
@@ -40,9 +44,6 @@ Board::~Board()
             }
         }
     }
-
-    // Delete the outer array.
-    delete[] _board;
 }
 
 /*
@@ -61,8 +62,16 @@ void Board::SetBoard(const string board)
 	{
 		for (j = 0; j < COLS; j++)
 		{
-			// check  if the current char is #, if so, keep the place in the board as NULL:
-			if (board[index] != '#')
+			// check if the current char is #, if so, clear the square on the board:
+			if (board[index] == '#')
+			{
+				if (this->_board[i][j] != nullptr)
+				{
+					delete this->_board[i][j];
+					this->_board[i][j] = nullptr;
+				}
+			}
+			else
 			{
 				// if there is already a piece in the board, delete it (in case the function will be used for updating the board):
 				if (this->_board[i][j] != nullptr)

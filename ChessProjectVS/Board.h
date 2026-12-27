@@ -3,7 +3,6 @@
 #include <string>
 #include "Piece.h"
 
-using namespace std;
 class Piece;
 
 #define STRING_SIZE 66
@@ -47,20 +46,20 @@ public:
 	Board();
 	~Board();
 
-	void SetBoard(const string board);
+	void SetBoard(const std::string board);
 	char* getBoard() const;
 	int getCurrentColor() const;
 
-	bool CheckEmptyPlace(const string place) const;
-	int PlaceColor(const string place) const;
+	bool CheckEmptyPlace(const std::string place) const;
+	int PlaceColor(const std::string place) const;
 	void printBoard() const;
 
 	int isCheck();
 	bool isCheckMate(const int color);
 
-	int handleMove(string place);
+	int handleMove(std::string place);
 
-	void MovePiece(const string place);
-	int checkMoveInput(const string place);
-	static void extract(int& row, int& col, const string place);
+	void MovePiece(const std::string place);
+	int checkMoveInput(const std::string place);
+	static void extract(int& row, int& col, const std::string place);
 };

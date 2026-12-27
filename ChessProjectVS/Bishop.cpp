@@ -1,5 +1,7 @@
 #include "Bishop.h"
 
+using std::string;
+
 //Constructor
 Bishop::Bishop(const string place, const int color, const char type) : Piece(place, color, type) {}
 
