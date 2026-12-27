@@ -15,6 +15,7 @@ using std::string;
 Board::Board()
 {
 	this->_currentTurn = 0;
+	this->_lastCaptured = nullptr;
 	
 	//Initializing the board with null pointers.
 	for (int i = 0; i < ROWS; i++)
@@ -211,7 +212,7 @@ void Board::extract(int& row, int& col, const string place)
 }
 
 /*
-This function moves a piece on the board.
+This function moves a piece on the board and saves any captured piece in _lastCaptured.
 input: string place (2 chars of source and 2 char of destination).
 output: none.
 */
@@ -220,19 +221,42 @@ void Board::MovePiece(const string place)
 	int srcCol = 0, srcRow = 0;
 	int dstCol = 0, dstRow = 0;
 
-	//extract the source and destination rows and cols from string.
+	// Extract the source and destination rows and cols from string.
 	extract(srcRow, srcCol, place);
 	extract(dstRow, dstCol, place.substr(2,2));
 
-	//Delete the destination square if it exists.
-	if(this->_board[dstRow][dstCol] != nullptr)
-	{
-		delete this->_board[dstRow][dstCol];
-	}
+	// Save the destination piece instead of deleting it immediately (for rollback if needed).
+	this->_lastCaptured = this->_board[dstRow][dstCol];
 
-	//Move the source square to the destination square.
+	// Move the source square to the destination square.
 	this->_board[dstRow][dstCol] = this->_board[srcRow][srcCol];
 	this->_board[srcRow][srcCol] = nullptr;
+}
+
+/*
+This function reverts a move on the board and restores any captured piece.
+input: place - original move string (source + destination), capturedPiece - piece that was on destination.
+output: none.
+*/
+void Board::undoMove(const string place, Piece* capturedPiece)
+{
+	int srcCol = 0, srcRow = 0;
+	int dstCol = 0, dstRow = 0;
+	string srcPlace = place.substr(0, 2);
+
+	// Extract the source and destination rows and cols from string.
+	extract(srcRow, srcCol, srcPlace);
+	extract(dstRow, dstCol, place.substr(2, 2));
+
+	// Move the piece back to its source square and restore its saved place.
+	this->_board[srcRow][srcCol] = this->_board[dstRow][dstCol];
+	if (this->_board[srcRow][srcCol] != nullptr)
+	{
+		this->_board[srcRow][srcCol]->setPlace(srcPlace);
+	}
+
+	// Restore the captured piece to the destination square.
+	this->_board[dstRow][dstCol] = capturedPiece;
 }
 
 /*
@@ -598,7 +622,6 @@ int Board::handleMove(string place)
 {
 	int moveCode = 0;
 	int srcCol = 0, srcRow = 0;
-	string piecePlace = "", newPlace = "", movPlace = "";
 
 	moveCode = checkMoveInput(place);
 
@@ -624,52 +647,31 @@ int Board::handleMove(string place)
 	// check if the move code is valid;
 	if(moveCode < WRONG_SOURCE || moveCode > SAME_SOURCE_DESTINATION)
 	{
+		// Save the captured piece before calling isCheck so we can restore or delete it.
+		Piece* capturedPiece = this->_lastCaptured;
+		this->_lastCaptured = nullptr;
+
 		// check is there is a check, and which king is in chess:
 		int color = isCheck();
+
+		// check if the color of the king on chess is the same as the current player's color:
+		if(color == this->_currentTurn)
+		{
+			// Revert the move and restore the captured piece if there was one.
+			undoMove(place, capturedPiece);
+			return SELF_CHECK; // 4
+		}
+
+		// Move is finalized, so we can safely delete the captured piece.
+		if (capturedPiece != nullptr)
+		{
+			delete capturedPiece;
+		}
 
 		// check if the color of the king on chess isn't the same as the current player's color and if there is a chess:
 		if (color != this->_currentTurn && color != NO_CHECK)
 		{
-			// check if there is a checkmate:
-			/*if (isCheckMate(color))
-			{
-				moveCode = VALID_CHECKMATE;
-			}
-			else
-			{
-				moveCode = VALID_CHECK; 
-			}*/
 			moveCode = VALID_CHECK;
-		}
-		//check if the color of the king on chess is the same as the current player's color:
-		else if(color == this->_currentTurn) 
-		{
-			// store the source and destination places:
-			piecePlace = place[0];
-			piecePlace += place[1];
-
-			movPlace = place[2];
-			movPlace += place[3];
-
-			newPlace += movPlace;
-			newPlace += piecePlace;
-
-			// Move the destination square to the source square and update the source place of the current piece:
-			MovePiece(newPlace);
-
-			this->_board[srcRow][srcCol]->setPlace(piecePlace);
-			
-			// Swap the current turn:
-			if (this->_currentTurn == WHITE)
-			{
-				this->_currentTurn = BLACK;
-			}
-			else
-			{
-				this->_currentTurn = WHITE;
-			}
-
-			moveCode = SELF_CHECK; //4
 		}
 
 		// swap the current turn:
@@ -759,9 +761,8 @@ int Board::checkMoveInput(const string place)
 		return SAME_SOURCE_DESTINATION; //7
 	}
 
-	// check if the color of the source square isn't equal to the current color player, that is, 
-	// the source square doesn't have a piece of the current player:
-	if (!CheckEmptyPlace(srcSquare) && PlaceColor(srcSquare) != getCurrentColor())
+	// Check if the source square is empty or doesn't have a piece of the current player:
+	if (CheckEmptyPlace(srcSquare) || PlaceColor(srcSquare) != getCurrentColor())
 	{
 		return WRONG_SOURCE; //2
 	}
