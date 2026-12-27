@@ -260,347 +260,130 @@ void Board::undoMove(const string place, Piece* capturedPiece)
 }
 
 /*
-This function checks if there is a check in the chess
-input: none
-output: none
+This function checks if the king of the given color is currently under check.
+input: kingColor - WHITE or BLACK.
+output: true if the king is in check, false otherwise.
 */
-int Board::isCheck()
+bool Board::isCheck(const int kingColor)
 {
-	int white_king_row, white_king_col;
-	int black_king_row, black_king_col;
-	int currTurn = this->_currentTurn;
-	int i = 0, j = 0, k = 0, l = 0;
-	bool check_white = false, check_black = false;
-	char currRow, currCol;
-	char currColPiece, currRowPiece;
-	bool white_found = false, black_found = false;
-	
-	string white_king_pl, black_king_pl;
-	string currPlace;
-	string currToKing, kingToCurr;
-	Piece* cur;
-	Piece* Black_King = nullptr;
-	Piece* White_King = nullptr;
-	string currPlacePiece;
+	int i = 0, j = 0;
+	int savedTurn = this->_currentTurn;
+	int opponentColor = (kingColor == WHITE) ? BLACK : WHITE;
+	char targetKingType = (kingColor == WHITE) ? 'K' : 'k';
+	bool kingFound = false;
+	string kingPlace = "";
+	string currPlace = "";
+	string currToKing = "";
+	Piece* cur = nullptr;
 
-	//Find both kings indexes
-	for(i = 0; i < ROWS; i++)
+	// Find the target king on the board.
+	for (i = 0; i < ROWS && !kingFound; i++)
 	{
-		for(j = 0; j < COLS; j++)
+		for (j = 0; j < COLS; j++)
 		{
-			// get the current piece.
 			cur = this->_board[i][j];
-
-			// check if the current piece isn't nullptr - #
-			if(cur != nullptr)
+			if (cur != nullptr && cur->getType() == targetKingType)
 			{
-				// check if the current piece is a black king.
-				if(cur->getType() == 'k')
-				{
-					// create a new king - Black king
-					Black_King = new King(cur->getPlace(), cur->getColor(), cur->getType());
-
-					// store the place of the king.
-					black_king_col = j;
-					black_king_row = i;
-
-					black_king_pl = black_king_col + 'a';
-					black_king_pl += abs(black_king_row - MAX_ROWS) + '0';
-
-					// set the black_found to true because the black king is found.
-					black_found = true;
-				}
-				// check if the current piece is a white king
-				else if(cur->getType() == 'K')
-				{
-					// create a new King - White king
-					White_King = new King(cur->getPlace(), cur->getColor(), cur->getType());
-
-					// store the place of the king.
-					white_king_col = j;
-					white_king_row = i;
-
-					white_king_pl = white_king_col + 'a';
-					white_king_pl += abs(white_king_row - MAX_ROWS) + '0';
-
-					// set the white_found to true because the white king is found.
-					white_found = true;
-				}
-			}
-		}
-		// check if both black and white kings are found, if so, exit the loop.
-		if (white_found && black_found)
-		{
-			break;
-		}
-	}
-
-	//Check for both kings
-	for(i = 0; i < ROWS; i++)
-	{
-		for(j = 0; j < COLS; j++)
-		{
-			// get the current piece.
-			cur = this->_board[i][j];
-
-			// check if the current piece isn't nullptr - #.
-			if(cur != nullptr)
-			{
-				// store the current place. 
-				currCol = j + 'a';
-				currRow = abs(i - MAX_ROWS) + '0';
-				currPlace = currCol;
-				currPlace += currRow;
-
-				// check if the piece type is lower case letter - black piece.
-				if (cur->getType() >= 'a' && cur->getType() <= 'z')
-				{
-					currToKing = currPlace;
-					currToKing += white_king_pl;
-					this->_currentTurn = BLACK;
-
-					// check if the current place can move to the white king.
-					if(cur->move(currToKing, this) == VALID)
-					{
-						// return the current place to his place and bring back the white king to the board.
-						kingToCurr = white_king_pl;
-						kingToCurr += currPlace;
-
-						MovePiece(kingToCurr);
-						cur->setPlace(currPlace);
-
-						// store the white king at his old place on board.
-						this->_board[white_king_row][white_king_col] = White_King;
-						
-						this->_currentTurn = currTurn;
-						return WHITE_KING_CHECK;
-					}
-				}
-				// check if the piece type is upper case letter - white piece.
-				else if(cur->getType() >= 'A' && cur->getType() <= 'Z')
-				{
-					currToKing = currPlace;
-					currToKing += black_king_pl;
-					this->_currentTurn = WHITE;
-
-					// check if the current place can move to the white king.
-					if (cur->move(currToKing, this) == VALID)
-					{
-						// return the current place to his place and bring back the black king to the board.
-						kingToCurr = black_king_pl;
-						kingToCurr += currPlace;
-
-						MovePiece(kingToCurr);
-						cur->setPlace(currPlace);
-
-						// store the white king at his old place on board.
-						this->_board[black_king_row][black_king_col] = Black_King;
-
-						this->_currentTurn = currTurn;
-						return BLACK_KING_CHECK;
-					}
-				}
+				kingPlace = (char)(j + 'a');
+				kingPlace += (char)(abs(i - MAX_ROWS) + '0');
+				kingFound = true;
+				break;
 			}
 		}
 	}
 
-	this->_currentTurn = currTurn;
+	if (!kingFound)
+	{
+		return false;
+	}
 
-	return NO_CHECK;
-}
-
-/*
-This function check if a CheckMate occurs.
-input: color of the current move.
-output: true if checkmate, else false.
-*/
-bool Board::isCheckMate(const int color)
-{
-	int i = 0, j = 0, k = 0, l = 0;
-	char currColPiece, currRowPiece;
-	char currRow, currCol;
-	bool checkCheckMate = true;
-	int currTurn = this->_currentTurn;
-	char currPieceType = ' ';
-	string currPlacePiece;
-	string currPlace;
-	string currToKing, kingToCurr;
-	string currToPlace;
-	string PlaceToCurr;
-	Piece* cur;
-	Piece* curPiece = nullptr;
-	Piece* dstPiece = nullptr;
-
+	// Check if any opponent piece can legally move to the king's square.
 	for (i = 0; i < ROWS; i++)
 	{
 		for (j = 0; j < COLS; j++)
 		{
 			cur = this->_board[i][j];
 
-			if (cur != nullptr)
+			if (cur != nullptr && cur->getColor() == opponentColor)
 			{
-				currCol = j + 'a';
-				currRow = abs(i - MAX_ROWS) + '0';
-				currPlace = currCol;
-				currPlace += currRow;
+				currPlace = (char)(j + 'a');
+				currPlace += (char)(abs(i - MAX_ROWS) + '0');
+				currToKing = currPlace + kingPlace;
 
-				if (color == BLACK)
+				this->_currentTurn = opponentColor;
+
+				if (cur->move(currToKing, this) == VALID)
 				{
-					if (cur->getType() >= 'a' && cur->getType() <= 'z')
-					{
-						this->_currentTurn = BLACK;
+					// Restore both the attacking piece and the king without allocating memory.
+					Piece* capturedKing = this->_lastCaptured;
+					this->_lastCaptured = nullptr;
+					undoMove(currToKing, capturedKing);
 
-						for (k = 0; k < ROWS; k++)
-						{
-							for (l = 0; l < COLS; l++)
-							{
-								curPiece = this->_board[k][l];
-
-								currColPiece = l + 'a';
-								currRowPiece = abs(k - MAX_ROWS) + '0';
-
-								currPlacePiece = currColPiece;
-								currPlacePiece += currRowPiece;
-
-								currToPlace = currPlace;
-								currToPlace += currPlacePiece;
-
-								PlaceToCurr = currPlacePiece;
-								PlaceToCurr += currPlace;
-
-								if (dstPiece != nullptr)
-								{
-									dstPiece = nullptr;
-								}
-
-								if (curPiece != nullptr)
-								{
-									currPieceType = curPiece->getType();
-									switch (toupper(currPieceType))
-									{
-									case 'K':
-										dstPiece = new King(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'R':
-										dstPiece = new Rook(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'N':
-										dstPiece = new Knight(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'B':
-										dstPiece = new Bishop(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'Q':
-										dstPiece = new Queen(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'P':
-										dstPiece = new Pawn(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									}
-								}
-
-								if (cur->move(currToPlace, this) == VALID)
-								{
-									if (isCheck() != color)
-									{
-										checkCheckMate = false;
-									}
-									//
-
-									MovePiece(PlaceToCurr);
-									cur->setPlace(currPlace);
-
-									this->_board[k][l] = dstPiece;
-
-									if (!checkCheckMate)
-									{
-										this->_currentTurn = currTurn;
-										return false;
-									}
-
-									cur = this->_board[i][j];
-								}
-							}
-						}
-					}
+					this->_currentTurn = savedTurn;
+					return true;
 				}
-				else if (color == WHITE)
+			}
+		}
+	}
+
+	this->_currentTurn = savedTurn;
+	return false;
+}
+
+/*
+This function checks if the player of the given color is in checkmate.
+input: color - WHITE or BLACK.
+output: true if no legal move escapes check, false otherwise.
+*/
+bool Board::isCheckMate(const int color)
+{
+	int i = 0, j = 0, k = 0, l = 0;
+	int savedTurn = this->_currentTurn;
+	string srcPlace = "";
+	string dstPlace = "";
+	string moveStr = "";
+	Piece* cur = nullptr;
+
+	// Try every possible move for every piece of the given color.
+	for (i = 0; i < ROWS; i++)
+	{
+		for (j = 0; j < COLS; j++)
+		{
+			cur = this->_board[i][j];
+
+			if (cur != nullptr && cur->getColor() == color)
+			{
+				srcPlace = (char)(j + 'a');
+				srcPlace += (char)(abs(i - MAX_ROWS) + '0');
+
+				for (k = 0; k < ROWS; k++)
 				{
-					if (cur->getType() >= 'A' && cur->getType() <= 'Z')
+					for (l = 0; l < COLS; l++)
 					{
-						this->_currentTurn = WHITE;
+						dstPlace = (char)(l + 'a');
+						dstPlace += (char)(abs(k - MAX_ROWS) + '0');
+						moveStr = srcPlace + dstPlace;
 
-						for (k = 0; k < ROWS; k++)
+						this->_currentTurn = color;
+
+						if (cur->move(moveStr, this) == VALID)
 						{
-							for (l = 0; l < COLS; l++)
+							// Save the captured piece and check if the king is still in check.
+							Piece* captured = this->_lastCaptured;
+							this->_lastCaptured = nullptr;
+
+							bool stillInCheck = isCheck(color);
+
+							// Revert the simulated move and restore the captured piece.
+							undoMove(moveStr, captured);
+
+							if (!stillInCheck)
 							{
-								curPiece = this->_board[k][l];
-
-								currColPiece = l + 'a';
-								currRowPiece = abs(k - MAX_ROWS) + '0';
-
-								currPlacePiece = currColPiece;
-								currPlacePiece += currRowPiece;
-
-								currToPlace = currPlace;
-								currToPlace += currPlacePiece;
-
-								PlaceToCurr = currPlacePiece;
-								PlaceToCurr += currPlace;
-
-								if (dstPiece != nullptr)
-								{
-									dstPiece = nullptr;
-								}
-								
-								if (curPiece != nullptr)
-								{
-									currPieceType = curPiece->getType();
-									switch (toupper(currPieceType))
-									{
-									case 'K':
-										dstPiece = new King(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'R':
-										dstPiece = new Rook(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'N':
-										dstPiece = new Knight(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'B':
-										dstPiece = new Bishop(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'Q':
-										dstPiece = new Queen(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									case 'P':
-										dstPiece = new Pawn(curPiece->getPlace(), curPiece->getColor(), curPiece->getType());
-										break;
-									}
-								}
-
-								if (cur->move(currToPlace, this) == VALID)
-								{
-									if (isCheck() != color)
-									{
-										checkCheckMate = false;
-									}
-									//
-
-									MovePiece(PlaceToCurr);
-									cur->setPlace(currPlace);
-
-									this->_board[k][l] = dstPiece;
-
-									if (!checkCheckMate)
-									{
-										this->_currentTurn = currTurn;
-										return false;
-									}
-
-									cur = this->_board[i][j];
-								}
+								this->_currentTurn = savedTurn;
+								return false;
 							}
+
+							cur = this->_board[i][j];
 						}
 					}
 				}
@@ -608,8 +391,7 @@ bool Board::isCheckMate(const int color)
 		}
 	}
 
-	this->_currentTurn = currTurn;
-
+	this->_currentTurn = savedTurn;
 	return true;
 }
 
@@ -651,11 +433,8 @@ int Board::handleMove(string place)
 		Piece* capturedPiece = this->_lastCaptured;
 		this->_lastCaptured = nullptr;
 
-		// check is there is a check, and which king is in chess:
-		int color = isCheck();
-
-		// check if the color of the king on chess is the same as the current player's color:
-		if(color == this->_currentTurn)
+		// First check if the move leaves the current player's own king in check.
+		if (isCheck(this->_currentTurn))
 		{
 			// Revert the move and restore the captured piece if there was one.
 			undoMove(place, capturedPiece);
@@ -668,21 +447,23 @@ int Board::handleMove(string place)
 			delete capturedPiece;
 		}
 
-		// check if the color of the king on chess isn't the same as the current player's color and if there is a chess:
-		if (color != this->_currentTurn && color != NO_CHECK)
+		int opponentColor = (this->_currentTurn == WHITE) ? BLACK : WHITE;
+
+		// Check if the move caused check or checkmate on the opponent.
+		if (isCheck(opponentColor))
 		{
-			moveCode = VALID_CHECK;
+			if (isCheckMate(opponentColor))
+			{
+				moveCode = VALID_CHECKMATE; // 8
+			}
+			else
+			{
+				moveCode = VALID_CHECK; // 1
+			}
 		}
 
-		// swap the current turn:
-		if (this->_currentTurn == WHITE)
-		{
-			this->_currentTurn = BLACK;
-		}
-		else
-		{
-			this->_currentTurn = WHITE;
-		}
+		// Swap the current turn.
+		this->_currentTurn = opponentColor;
 	}
 
 	return moveCode;
