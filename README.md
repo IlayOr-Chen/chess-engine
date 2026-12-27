@@ -4,6 +4,8 @@
 
 A two-player chess engine implemented in C++ using object-oriented design principles. The backend handles full board state management, move validation, check, self-check prevention, and checkmate detection. It communicates with a C# graphical frontend (`chessGraphics.exe`) over Windows Named Pipes using a lightweight text-based application protocol.
 
+![Chess Engine GUI and Named Pipe IPC Console](docs/screenshot.png)
+
 ## Technical Architecture
 
 The project separates game logic (C++ backend) from rendering and user input (C# frontend) through an IPC layer (`Pipe.h`).
@@ -125,3 +127,7 @@ sequenceDiagram
 2. Start the graphical frontend by running `chessGraphics.exe` from the repository root.
 3. Run the compiled backend executable (`ChessProjectVS\x64\Debug\ChessProjectVS.exe` or directly from Visual Studio).
 4. Once connected via the Named Pipe, the board initializes in the GUI and turns alternate between White and Black.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
