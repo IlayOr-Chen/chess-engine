@@ -24,12 +24,6 @@ enum Codes{
 	VALID_CHECKMATE
 };
 
-enum KingsCheck {
-	WHITE_KING_CHECK,
-	BLACK_KING_CHECK,
-	NO_CHECK = -1
-};
-			
 enum Colors{
 	WHITE,
 	BLACK,
@@ -55,7 +49,7 @@ public:
 	int PlaceColor(const std::string place) const;
 	void printBoard() const;
 
-	int isCheck();
+	bool isCheck(const int kingColor);
 	bool isCheckMate(const int color);
 
 	int handleMove(std::string place);
