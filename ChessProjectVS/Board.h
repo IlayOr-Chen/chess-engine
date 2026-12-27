@@ -40,6 +40,7 @@ class Board
 {
 private:
 	Piece* _board[ROWS][COLS];
+	Piece* _lastCaptured; // temporarily holds a captured piece until the move is finalized
 	int _currentTurn; // the current turn (indicates which player starts) - 0 or 1
 
 public:
@@ -60,6 +61,7 @@ public:
 	int handleMove(std::string place);
 
 	void MovePiece(const std::string place);
+	void undoMove(const std::string place, Piece* capturedPiece);
 	int checkMoveInput(const std::string place);
 	static void extract(int& row, int& col, const std::string place);
 };
